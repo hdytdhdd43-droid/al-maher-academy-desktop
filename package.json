@@ -1,0 +1,70 @@
+{
+  "build": {
+    "appId": "com.almaher.academy",
+    "artifactName": "AlMaher-Academy-${version}-${arch}.${ext}",
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "assets/**",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "oneClick": false,
+      "shortcutName": "أكاديمية الماهر"
+    },
+    "portable": {
+      "artifactName": "AlMaher-Academy-${version}-portable.${ext}"
+    },
+    "productName": "أكاديمية الماهر",
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "portable"
+        },
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "zip"
+        }
+      ],
+      "signExecutable": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "hdytdhdd43-droid",
+        "repo": "al-maher-academy-desktop"
+      }
+    ]
+  },
+  "description": "أكاديمية الماهر — برنامج سطح المكتب (نافذة حول الموقع اللايف، تحديث لحظي)",
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "main": "main.cjs",
+  "name": "al-maher-academy-desktop",
+  "private": true,
+  "scripts": {
+    "dist:win": "electron-builder --win portable zip",
+    "dist:win:nsis": "electron-builder --win nsis --publish never",
+    "smoke": "DESKTOP_SMOKE=1 electron --no-sandbox .",
+    "start": "electron .",
+    "sync": "rm -rf dist-app && cp -r ../dist dist-app && rm -f dist-app/vercel.json"
+  },
+  "version": "1.2.0",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
