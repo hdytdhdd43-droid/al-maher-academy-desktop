@@ -9,7 +9,8 @@
     "files": [
       "main.cjs",
       "assets/**",
-      "package.json"
+      "package.json",
+      "preload.cjs"
     ],
     "nsis": {
       "allowToChangeInstallationDirectory": true,
@@ -63,7 +64,7 @@
     "start": "electron .",
     "sync": "rm -rf dist-app && cp -r ../dist dist-app && rm -f dist-app/vercel.json"
   },
-  "version": "1.2.0",
+  "version": "1.2.1",
   "dependencies": {
     "electron-updater": "^6.8.11"
   }

@@ -7,7 +7,7 @@
 // Supabase project; the stable https origin keeps the login persisted.
 // The trade-off, accepted by Ahmed: the program needs internet to open,
 // which it already needed for the data.
-const { app, BrowserWindow, Menu, shell, dialog } = require('electron')
+const { app, BrowserWindow, Menu, shell, dialog, ipcMain } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
 
@@ -167,6 +167,7 @@ async function createWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
+      preload: path.join(__dirname, 'preload.cjs'),
     },
   })
   if (state.maximized) mainWindow.maximize()
@@ -265,6 +266,23 @@ if (!app.requestSingleInstanceLock()) {
     app.setName(APP_NAME)
     buildMenu()
     setupAutoUpdate()
+    // Print via PDF (see preload.cjs): render current page with print CSS
+    // to a temp PDF and open it in the default viewer for preview/print.
+    ipcMain.handle('almaher:print-to-pdf', async () => {
+      if (!mainWindow || mainWindow.isDestroyed()) return false
+      try {
+        const pdf = await mainWindow.webContents.printToPDF({
+          printBackground: true,
+          pageSize: 'A4',
+        })
+        const file = path.join(app.getPath('temp'), `almaher-print-${Date.now()}.pdf`)
+        fs.writeFileSync(file, pdf)
+        await shell.openPath(file)
+        return true
+      } catch {
+        return false
+      }
+    })
     createWindow().catch((err) => {
       console.error('Failed to start:', err)
       app.quit()
